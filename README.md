@@ -81,9 +81,33 @@ NEXTAUTH_SECRET=
 NEXTAUTH_URL=
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
+AGENTPOND_ENABLED=false
+SUPABASE_SECRET_KEY=
 ```
 
 Note: Keep your `.env.local` file secure and never commit it to version control.
+
+### Optional AgentPond AI tracing
+
+Apply
+[`supabase/migrations/20260727000000_agentpond_traces_bucket.sql`](supabase/migrations/20260727000000_agentpond_traces_bucket.sql)
+to create a private trace bucket, add the server-only
+`SUPABASE_SECRET_KEY`, and set `AGENTPOND_ENABLED=true`. When the flag is
+absent or false, no tracing provider is registered.
+
+The LangChain wrapper explicitly uses `recordInputs: true` and
+`recordOutputs: true`. It records the complete README sent to the model and the
+structured response, so traces can contain user or confidential content.
+Review access, retention, and consent requirements before opting in. Vercel's
+[AI SDK telemetry documentation](https://ai-sdk.dev/docs/ai-sdk-core/telemetry)
+describes the equivalent full-content capture behavior.
+
+After making a request, inspect the exported data with:
+
+```bash
+npx agentpond sync
+npx agentpond traces list
+```
 
 ## 🏗️ Build and Production
 
